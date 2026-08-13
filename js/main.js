@@ -372,6 +372,14 @@ function initSinglePageForm() {
     const todayDate = new Date().toISOString().split('T')[0];
 
     const bookingData = {
+      referenceId: refId,
+      clientName: name,
+      country: country,
+      phone: phone,
+      email: email,
+      serviceCategory: service,
+      details: details,
+      urgency: urgency,
       name,
       phone,
       company: `${country}`,
@@ -379,13 +387,37 @@ function initSinglePageForm() {
       businessSector: urgency,
       service: service,
       date: todayDate,
-      preferredTime: urgency,
-      details: `${details} [الدولة: ${country}] [الرقم المرجعي: ${refId}]`
+      preferredTime: urgency
     };
 
-    // Save to Firebase Cloud Firestore in background
+    const submitBtn = bookingForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+
+    let firestoreSuccess = true;
+
+    // Await Firebase Cloud Firestore save operation before displaying success screen
     if (typeof window.saveBookingToFirestore === 'function') {
-      window.saveBookingToFirestore(bookingData);
+      try {
+        const firestoreRes = await window.saveBookingToFirestore(bookingData);
+        if (!firestoreRes || !firestoreRes.success) {
+          firestoreSuccess = false;
+        }
+      } catch (err) {
+        console.error('Firestore submission error:', err);
+        firestoreSuccess = false;
+      }
+    }
+
+    // If Firestore save failed, DO NOT show success screen!
+    if (!firestoreSuccess) {
+      const lang = document.documentElement.getAttribute('lang') || 'ar';
+      const isEn = lang === 'en';
+      alert(isEn ? 
+        'An error occurred while saving your request to the database. Please try again.' : 
+        'حدث خطأ أثناء إرسال طلبك إلى قاعدة البيانات، يرجى المحاولة مرة أخرى.'
+      );
+      if (submitBtn) submitBtn.disabled = false;
+      return;
     }
 
     // Save backup data locally

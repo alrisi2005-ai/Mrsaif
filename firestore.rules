@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Global Default: Block all unhandled reads and writes across the database
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Strict Security Rules for the `consultations` collection
+    match /consultations/{consultationId} {
+      
+      // Block public reads, updates, and deletions
+      allow read: if false;
+      allow update: if false;
+      allow delete: if false;
+
+      // Allow public creation ONLY under strict schema and type validation
+      allow create: if request.resource.data.keys().hasOnly([
+        'referenceId',
+        'clientName',
+        'country',
+        'phone',
+        'email',
+        'serviceCategory',
+        'details',
+        'urgency',
+        'status',
+        'createdAt'
+      ])
+      && request.resource.data.keys().hasAll([
+        'clientName',
+        'phone',
+        'details',
+        'status',
+        'createdAt'
+      ])
+      && request.resource.data.clientName is string && request.resource.data.clientName.size() > 0
+      && request.resource.data.phone is string && request.resource.data.phone.size() > 0
+      && request.resource.data.details is string && request.resource.data.details.size() > 0
+      && request.resource.data.status == 'new'
+      && request.resource.data.createdAt is timestamp;
+    }
+  }
+}
