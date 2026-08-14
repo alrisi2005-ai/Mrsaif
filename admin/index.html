@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم الإدارية | م. سيف الحبسي - إدارة طلبات الاستشارة</title>
+
+  <!-- Google Fonts: Tajawal & IBM Plex Sans Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Admin Custom Stylesheet -->
+  <link rel="stylesheet" href="css/admin-style.css">
+</head>
+<body>
+
+  <!-- ==================== 1. LOGIN SECTION (FIREBASE AUTH) ==================== -->
+  <section id="loginSection" class="admin-login-wrapper">
+    <div class="login-card-box">
+      <div class="login-brand-icon">
+        <i class="fas fa-user-shield"></i>
+      </div>
+      
+      <h2 class="login-title">لوحة التحكم الإدارية</h2>
+      <p class="login-subtitle">إدارة ومتابعة طلبات الاستشارة - م. سيف الحبسي</p>
+
+      <div id="loginErrorAlert" class="login-error-alert"></div>
+
+      <form id="adminLoginForm">
+        <div class="form-group-admin">
+          <label class="form-label-admin" for="adminEmail">البريد الإلكتروني</label>
+          <div class="input-wrapper-admin">
+            <i class="fas fa-envelope input-icon-admin"></i>
+            <input type="email" id="adminEmail" class="input-field-admin" placeholder="admin@domain.com" required>
+          </div>
+        </div>
+
+        <div class="form-group-admin">
+          <label class="form-label-admin" for="adminPassword">كلمة المرور</label>
+          <div class="input-wrapper-admin">
+            <i class="fas fa-lock input-icon-admin"></i>
+            <input type="password" id="adminPassword" class="input-field-admin" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        <button type="submit" id="loginSubmitBtn" class="btn-login-submit">
+          تسجيل الدخول <i class="fas fa-arrow-left" style="margin-right: 6px;"></i>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== 2. PROTECTED DASHBOARD SECTION ==================== -->
+  <section id="dashboardSection" style="display: none;">
+    <!-- Top Executive Navbar -->
+    <header class="admin-navbar">
+      <div class="admin-nav-container">
+        <div class="admin-brand-info">
+          <div class="admin-brand-icon-nav">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <div>
+            <h1 class="admin-brand-title">لوحة التحكم الإدارية</h1>
+            <span class="admin-brand-sub">إدارة طلبات الاستشارة | م. سيف الحبسي</span>
+          </div>
+        </div>
+
+        <div class="admin-user-controls">
+          <span id="adminEmailDisplay" class="admin-user-email">...</span>
+          <button id="logoutBtn" class="btn-admin-logout">
+            <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="admin-main-container">
+      
+      <!-- Top Statistics Counters Grid -->
+      <div class="admin-stats-grid">
+        <div class="stat-card-admin">
+          <div class="stat-info-admin">
+            <h4>إجمالي الطلبات</h4>
+            <div id="statTotal" class="stat-val-admin">0</div>
+          </div>
+          <div class="stat-icon-badge total">
+            <i class="fas fa-inbox"></i>
+          </div>
+        </div>
+
+        <div class="stat-card-admin">
+          <div class="stat-info-admin">
+            <h4>طلبات جديدة</h4>
+            <div id="statNew" class="stat-val-admin">0</div>
+          </div>
+          <div class="stat-icon-badge new">
+            <i class="fas fa-bell"></i>
+          </div>
+        </div>
+
+        <div class="stat-card-admin">
+          <div class="stat-info-admin">
+            <h4>قيد التواصل والمتابعة</h4>
+            <div id="statContacted" class="stat-val-admin">0</div>
+          </div>
+          <div class="stat-icon-badge contacted">
+            <i class="fas fa-comments"></i>
+          </div>
+        </div>
+
+        <div class="stat-card-admin">
+          <div class="stat-info-admin">
+            <h4>استشارات مكتملة</h4>
+            <div id="statCompleted" class="stat-val-admin">0</div>
+          </div>
+          <div class="stat-icon-badge completed">
+            <i class="fas fa-check-double"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls & Filtering Toolbar -->
+      <div class="admin-toolbar-card">
+        <div class="search-box-admin">
+          <i class="fas fa-search search-icon-admin"></i>
+          <input type="text" id="adminSearchInput" class="search-input-admin" placeholder="بحث باسم العميل، الهاتف، الرقم المرجعي، أو الموضوع...">
+        </div>
+
+        <div class="filter-group-admin">
+          <select id="statusFilter" class="select-filter-admin">
+            <option value="all">جميع الحالات</option>
+            <option value="new">طلبات جديدة</option>
+            <option value="contacted">تم التواصل</option>
+            <option value="completed">مكتملة</option>
+            <option value="archived">مؤرشفة</option>
+          </select>
+
+          <select id="categoryFilter" class="select-filter-admin">
+            <option value="all">جميع مجالات الاستشارة</option>
+            <option value="استشارة تجارية">استشارة تجارية</option>
+            <option value="استشارة تسويقية">استشارة تسويقية</option>
+            <option value="تأسيس مشروع">تأسيس مشروع</option>
+            <option value="استشارة استراتيجية">استشارة استراتيجية</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+
+          <button id="refreshBtn" class="btn-refresh-admin">
+            <i class="fas fa-sync"></i> تحديث
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Consultations Table -->
+      <div class="admin-table-card">
+        <div class="table-responsive">
+          <table class="consultations-table">
+            <thead>
+              <tr>
+                <th>الرقم المرجعي</th>
+                <th>اسم العميل والدولة</th>
+                <th>رقم الهاتف / البريد</th>
+                <th>الحالة</th>
+                <th>مجال الاستشارة</th>
+                <th>درجة الاستعجال</th>
+                <th>تاريخ الطلب</th>
+                <th>الإجراءات والتواصل</th>
+              </tr>
+            </thead>
+            <tbody id="consultationsTableBody">
+              <tr>
+                <td colspan="8">
+                  <div class="empty-state-admin">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <h3>جاري تحميل طلبات الاستشارة من Firestore...</h3>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== 3. LEAD DETAILS MODAL ==================== -->
+  <div id="adminModalOverlay" class="modal-admin-overlay">
+    <div class="modal-admin-box">
+      <button onclick="closeAdminModal()" class="modal-admin-close" aria-label="إغلاق">
+        <i class="fas fa-times"></i>
+      </button>
+      <div id="adminModalContent">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Auth & Firestore Handler Module -->
+  <script type="module" src="js/admin-firebase.js"></script>
+  <!-- Admin UI Handler -->
+  <script defer src="js/admin.js"></script>
+</body>
+</html>

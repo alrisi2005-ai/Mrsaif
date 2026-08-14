@@ -1,19 +1,19 @@
 /* ==========================================================================
-   Eng. Saif Al-Habsi - Firebase Web App & Cloud Firestore Integration
+   Eng. Saif Al-Habsi - Official Firebase Web App & Cloud Firestore Integration
    Project ID: mrsaif-website
    ========================================================================== */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-// Firebase Web App Configuration for Project ID: mrsaif-website
+// Official Firebase Web App Configuration for Project ID: mrsaif-website
 const firebaseConfig = {
-  apiKey: "AIzaSyCSIPd2GI89LsjQCmccDfTmY_BIJ_Atz64",
+  apiKey: "AIzaSyCHaaUbsGiFU52U0Ga8jIaRB9WCYFgWhbE",
   authDomain: "mrsaif-website.firebaseapp.com",
   projectId: "mrsaif-website",
   storageBucket: "mrsaif-website.firebasestorage.app",
-  messagingSenderId: "318938168768",
-  appId: "1:318938168768:web:406b1ade96bb0a1c381c25"
+  messagingSenderId: "919518978080",
+  appId: "1:919518978080:web:967e2225485f3cf4d99c45"
 };
 
 // Initialize Firebase App
