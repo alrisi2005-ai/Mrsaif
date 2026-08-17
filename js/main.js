@@ -182,8 +182,8 @@ const ecosystemData = {
       "Rigorous quality lab testing for concrete compressive strength",
       "Modern fleet of transit mixers and concrete pumps for direct supply"
     ],
-    contact_ar: "للتواصل والتوريد المباشر: 97266565 (968+) | إنستجرام: @atlantic_readymix",
-    contact_en: "Direct Supply Hotline: (+968) 97266565 | Instagram: @atlantic_readymix"
+    contact_ar: "للتواصل والتوريد المباشر: 77155565 (968+) | إنستجرام: @atlantic_readymix",
+    contact_en: "Direct Supply Hotline: (+968) 77155565 | Instagram: @atlantic_readymix"
   },
   consulting: {
     title_ar: "الاستشارات الإدارية والتنفيذية (Executive Consulting)",
@@ -451,7 +451,7 @@ function initSinglePageForm() {
       `💬 *الموضوع:* ${details}`;
 
     const encodedText = encodeURIComponent(whatsappMsg);
-    const whatsappUrl = `https://wa.me/96897266565?text=${encodedText}`;
+    const whatsappUrl = `https://wa.me/96877155565?text=${encodedText}`;
 
     container.innerHTML = `
       <div class="consultation-success-card">

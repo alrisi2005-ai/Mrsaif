@@ -72,7 +72,7 @@ const translations = {
     atlantic_desc: "تصنيع وتوريد الخرسانة الجاهزة عالية الصلابة للمشاريع الإنشائية والتطويرية عبر شبكة مصانع مغطية لأربع محافظات عُمانية.",
     atlantic_f1: "مصانع في (المسفاة بمسقط، بركاء، بركة الموز، وعبري)",
     atlantic_f2: "أسطول شاحنات ومضخات حديثة للتوريد",
-    atlantic_f3: "للتواصل والتوريد: 97266565 (968+)",
+    atlantic_f3: "للتواصل والتوريد: 77155565 (968+)",
     atlantic_btn: "المواقع والتوريد",
 
     consulting_title: "الاستشارات الإدارية والتنفيذية",
@@ -174,7 +174,7 @@ const translations = {
     footer_ecosystem_links: "الكيانات والقطاعات",
     footer_contact_title: "التواصل والمفاوضات",
     footer_loc: "مسقط (المسفاة)، بركاء، بركة الموز، وعبري - سلطنة عُمان",
-    footer_phone: "للتواصل والتوريد: 97266565 (968+)",
+    footer_phone: "للتواصل والتوريد: 77155565 (968+)",
     footer_supervision: "تحت إشراف: مكتب علي المالكي",
     footer_copyright: "جميع الحقوق محفوظة © 2026 لموقع م. سيف الحبسي | Eng. Saif Al-Habsi"
   },
@@ -248,7 +248,7 @@ const translations = {
     atlantic_desc: "Manufacturing and supplying high-strength ready-mix concrete for mega construction projects across 4 Omani governorates.",
     atlantic_f1: "Plants in Muscat (Al-Masafeh), Barka, Barakat Al-Mouz & Ibri",
     atlantic_f2: "Modern transit mixers & concrete pump fleet",
-    atlantic_f3: "Direct Supply Hotline: (+968) 97266565",
+    atlantic_f3: "Direct Supply Hotline: (+968) 77155565",
     atlantic_btn: "Locations & Supply",
 
     consulting_title: "Executive Management Consulting",
@@ -350,7 +350,7 @@ const translations = {
     footer_ecosystem_links: "Entities & Sectors",
     footer_contact_title: "Contact & Negotiations",
     footer_loc: "Muscat (Al-Masafeh), Barka, Barakat Al-Mouz, Ibri - Oman",
-    footer_phone: "Direct Contact & Supply: (+968) 97266565",
+    footer_phone: "Direct Contact & Supply: (+968) 77155565",
     footer_supervision: "Under Supervision: Ali Al-Malki Office",
     footer_copyright: "All Rights Reserved © 2026 | Eng. Saif Al-Habsi Official Website"
   }
