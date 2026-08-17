@@ -55,6 +55,14 @@ function initNavbar() {
     });
   }
 
+  // Close mobile nav when clicking outside navbar
+  document.addEventListener('click', (e) => {
+    if (navLinksContainer && navLinksContainer.classList.contains('active') && !navbar.contains(e.target)) {
+      navLinksContainer.classList.remove('active');
+      if (toggleBtn) toggleBtn.querySelector('i').className = 'fas fa-bars';
+    }
+  });
+
   // Click active state handler: moves gold underline immediately to clicked link
   allNavLinks.forEach(link => {
     link.addEventListener('click', () => {
