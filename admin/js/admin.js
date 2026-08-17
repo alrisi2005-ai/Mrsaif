@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Eng. Saif Al-Habsi - Admin Dashboard UI & Filtering Logic
+   Eng. Saif Al-Habsi - Admin Dashboard UI & Filtering Logic (Secured)
    ========================================================================== */
 
 let allConsultations = [];
@@ -35,10 +35,10 @@ function initAdminAuth() {
   if (window.adminFirebase && window.adminFirebase.onAdminAuthStateChanged) {
     window.adminFirebase.onAdminAuthStateChanged((user) => {
       if (user) {
-        // User logged in -> Show Dashboard
+        // User logged in via real Firebase Auth -> Show Dashboard
         loginSection.style.display = 'none';
         dashboardSection.style.display = 'block';
-        if (adminEmailDisplay) adminEmailDisplay.textContent = user.email;
+        if (adminEmailDisplay) adminEmailDisplay.textContent = escapeHTML(user.email || 'Admin');
 
         // Start listening to real-time Firestore consultations
         if (!unsubscribeListener && window.adminFirebase.subscribeToConsultations) {
@@ -48,8 +48,7 @@ function initAdminAuth() {
               renderDashboardStats(allConsultations);
               applyFiltersAndRender();
             } else {
-              console.error("Firestore Listen Failed:", result.error);
-              renderEmptyTable("حدث خطأ في تحميل البيانات من Firestore، يرجى التأكد من قواعد الأمان وتسجيل الدخول.");
+              renderEmptyTable("حدث خطأ في تحميل البيانات من Firestore، يرجى التأكد من صلاحيات الحساب وقواعد الأمان.");
             }
           });
         }
@@ -103,7 +102,10 @@ function initLoginForm() {
       if (!res.success) {
         showLoginError(res.error || "فشل تسجيل الدخول.");
         submitBtn.disabled = false;
-        submitBtn.innerHTML = 'تسجيل الدخول <i class="fas fa-arrow-left"></i>';
+        submitBtn.innerHTML = 'تسجيل الدخول <i class="fas fa-arrow-left" style="margin-right: 6px;"></i>';
+      } else {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'تسجيل الدخول <i class="fas fa-arrow-left" style="margin-right: 6px;"></i>';
       }
     }
   });
@@ -184,7 +186,7 @@ function applyFiltersAndRender() {
   renderConsultationsTable(filtered);
 }
 
-/* 5. Render Consultations Table */
+/* 5. Render Consultations Table (XSS-Safe) */
 function renderConsultationsTable(list) {
   const tbody = document.getElementById('consultationsTableBody');
   if (!tbody) return;
@@ -196,17 +198,16 @@ function renderConsultationsTable(list) {
 
   let html = '';
   list.forEach(item => {
-    const refId = item.referenceId || item.refId || '#----';
-    const name = item.clientName || item.name || 'غير محدد';
-    const country = item.country || '🇴🇲 عُمان';
-    const phone = item.phone || 'غير محدد';
-    const email = item.email || 'غير محدد';
-    const category = item.serviceCategory || item.service || 'استشارة عامة';
-    const urgency = item.urgency || 'غير مستعجل';
-    const dateStr = item.formattedDate || item.date || 'غير محدد';
-    const detailsSnippet = (item.details || '').length > 60 
-      ? (item.details || '').substring(0, 60) + '...' 
-      : (item.details || 'لا يوجد تفاصيل');
+    const rawId = item.id || '';
+    const cleanId = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
+    const refId = escapeHTML(item.referenceId || item.refId || '#----');
+    const name = escapeHTML(item.clientName || item.name || 'غير محدد');
+    const country = escapeHTML(item.country || '🇴🇲 عُمان');
+    const phone = escapeHTML(item.phone || 'غير محدد');
+    const email = escapeHTML(item.email || 'غير محدد');
+    const category = escapeHTML(item.serviceCategory || item.service || 'استشارة عامة');
+    const urgency = escapeHTML(item.urgency || 'غير مستعجل');
+    const dateStr = escapeHTML(item.formattedDate || item.date || 'غير محدد');
 
     // Status Badge Format
     let statusClass = 'new';
@@ -218,39 +219,43 @@ function renderConsultationsTable(list) {
 
     // Urgency Color
     let urgencyColor = 'green';
-    if (urgency === 'في أقرب وقت') urgencyColor = 'red';
-    else if (urgency === 'خلال هذا الشهر') urgencyColor = 'yellow';
+    if (urgency.includes('أقرب وقت') || urgency.toLowerCase().includes('soon') || urgency.toLowerCase().includes('urgent')) {
+      urgencyColor = 'red';
+    } else if (urgency.includes('الشهر') || urgency.toLowerCase().includes('month')) {
+      urgencyColor = 'yellow';
+    }
 
-    // Clean Phone Number for WhatsApp Link
-    const cleanPhone = phone.replace(/[^0-9]/g, '');
-    const whatsappUrl = cleanPhone ? `https://wa.me/${cleanPhone}` : '#';
+    // Clean and validate phone number for safe WhatsApp URL
+    const digitsOnly = (item.phone || '').replace(/[^0-9]/g, '');
+    const hasValidPhone = digitsOnly.length >= 7 && digitsOnly.length <= 16;
+    const whatsappUrl = hasValidPhone ? `https://wa.me/${encodeURIComponent(digitsOnly)}` : '';
 
     html += `
       <tr>
         <td><strong>${refId}</strong></td>
         <td>
-          <strong>${escapeHTML(name)}</strong>
+          <strong>${name}</strong>
           <span style="font-size: 0.78rem; color: var(--text-muted); display: block;">${country}</span>
         </td>
         <td>
           <span>${phone}</span>
           ${email !== 'غير محدد' ? `<span style="font-size: 0.76rem; color: var(--text-subtle); display: block;">${email}</span>` : ''}
         </td>
-        <td><span class="badge-status ${statusClass}">${statusText}</span></td>
+        <td><span class="badge-status ${statusClass}">${escapeHTML(statusText)}</span></td>
         <td><strong>${category}</strong></td>
         <td><span class="badge-urgency ${urgencyColor}">● ${urgency}</span></td>
         <td><span style="font-size: 0.82rem; color: var(--text-muted);">${dateStr}</span></td>
         <td>
           <div class="action-btns-row">
-            <button onclick="viewLeadDetails('${item.id}')" class="btn-action-icon" title="عرض كامل التفاصيل">
+            <button onclick="viewLeadDetails('${cleanId}')" class="btn-action-icon" title="عرض كامل التفاصيل">
               <i class="fas fa-eye"></i>
             </button>
-            ${cleanPhone ? `
+            ${hasValidPhone ? `
               <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" class="btn-action-icon whatsapp" title="تواصل عبر الواتساب">
                 <i class="fab fa-whatsapp"></i>
               </a>
             ` : ''}
-            <select onchange="changeLeadStatus('${item.id}', this.value)" class="select-filter-admin" style="height: 34px; padding: 0 8px; font-size: 0.78rem;">
+            <select onchange="changeLeadStatus('${cleanId}', this.value)" class="select-filter-admin" style="height: 34px; padding: 0 8px; font-size: 0.78rem;">
               <option value="new" ${st === 'new' ? 'selected' : ''}>جديد</option>
               <option value="contacted" ${st === 'contacted' ? 'selected' : ''}>تم التواصل</option>
               <option value="completed" ${st === 'completed' ? 'selected' : ''}>مكتمل</option>
@@ -273,7 +278,7 @@ function renderEmptyTable(message) {
         <td colspan="8">
           <div class="empty-state-admin">
             <i class="fas fa-folder-open"></i>
-            <h3>${message}</h3>
+            <h3>${escapeHTML(message)}</h3>
           </div>
         </td>
       </tr>
@@ -281,32 +286,34 @@ function renderEmptyTable(message) {
   }
 }
 
-/* 6. View Details Modal & Status Update */
+/* 6. View Details Modal & Status Update (XSS-Safe) */
 window.viewLeadDetails = function(id) {
-  const item = allConsultations.find(c => c.id === id);
+  const cleanId = String(id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  const item = allConsultations.find(c => c.id === cleanId);
   if (!item) return;
 
   const modalOverlay = document.getElementById('adminModalOverlay');
   const modalContent = document.getElementById('adminModalContent');
 
-  const refId = item.referenceId || item.refId || '#----';
-  const name = item.clientName || item.name || 'غير محدد';
-  const country = item.country || '🇴🇲 عُمان';
-  const phone = item.phone || 'غير محدد';
-  const email = item.email || 'غير محدد';
-  const category = item.serviceCategory || item.service || 'استشارة عامة';
-  const urgency = item.urgency || 'غير مستعجل';
-  const dateStr = item.formattedDate || item.date || 'غير محدد';
-  const details = item.details || 'لا يوجد تفاصيل إضافية مكتوبة.';
+  const refId = escapeHTML(item.referenceId || item.refId || '#----');
+  const name = escapeHTML(item.clientName || item.name || 'غير محدد');
+  const country = escapeHTML(item.country || '🇴🇲 عُمان');
+  const phone = escapeHTML(item.phone || 'غير محدد');
+  const email = escapeHTML(item.email || 'غير محدد');
+  const category = escapeHTML(item.serviceCategory || item.service || 'استشارة عامة');
+  const urgency = escapeHTML(item.urgency || 'غير مستعجل');
+  const dateStr = escapeHTML(item.formattedDate || item.date || 'غير محدد');
+  const details = escapeHTML(item.details || 'لا يوجد تفاصيل إضافية مكتوبة.');
   const st = item.status || 'new';
 
-  const cleanPhone = phone.replace(/[^0-9]/g, '');
-  const whatsappUrl = cleanPhone ? `https://wa.me/${cleanPhone}` : '#';
+  const digitsOnly = (item.phone || '').replace(/[^0-9]/g, '');
+  const hasValidPhone = digitsOnly.length >= 7 && digitsOnly.length <= 16;
+  const whatsappUrl = hasValidPhone ? `https://wa.me/${encodeURIComponent(digitsOnly)}` : '';
 
   modalContent.innerHTML = `
     <div style="text-align: right;">
-      <span class="badge-status ${st}" style="margin-bottom: 12px;">${getStatusLabel(st)}</span>
-      <h3 style="font-size: 1.4rem; color: var(--navy-primary); margin-bottom: 4px;">${escapeHTML(name)}</h3>
+      <span class="badge-status ${escapeHTML(st)}" style="margin-bottom: 12px;">${escapeHTML(getStatusLabel(st))}</span>
+      <h3 style="font-size: 1.4rem; color: var(--navy-primary); margin-bottom: 4px;">${name}</h3>
       <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px;">طلب استشارة رقم <strong>${refId}</strong></p>
 
       <div class="detail-row-grid">
@@ -338,12 +345,12 @@ window.viewLeadDetails = function(id) {
 
       <div class="detail-item-box" style="margin-bottom: 24px;">
         <span class="detail-item-label" style="margin-bottom: 8px;"><i class="fas fa-comment-alt"></i> موضوع الاستشارة والتحدي المكتوب:</span>
-        <p style="font-size: 0.95rem; line-height: 1.7; color: var(--navy-primary); white-space: pre-wrap;">${escapeHTML(details)}</p>
+        <p style="font-size: 0.95rem; line-height: 1.7; color: var(--navy-primary); white-space: pre-wrap;">${details}</p>
       </div>
 
       <div style="display: flex; gap: 12px; align-items: center; justify-content: flex-end;">
-        ${cleanPhone ? `
-          <a href="${whatsappUrl}" target="_blank" class="btn-refresh-admin" style="background: #25D366; text-decoration: none;">
+        ${hasValidPhone ? `
+          <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" class="btn-refresh-admin" style="background: #25D366; text-decoration: none;">
             <i class="fab fa-whatsapp"></i> تواصل عبر الواتساب
           </a>
         ` : ''}
@@ -363,12 +370,16 @@ window.closeAdminModal = function() {
 };
 
 window.changeLeadStatus = async function(id, newStatus) {
+  const cleanId = String(id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  const allowedStatuses = ['new', 'contacted', 'completed', 'archived'];
+  if (!allowedStatuses.includes(newStatus)) {
+    return;
+  }
+
   if (window.adminFirebase && window.adminFirebase.updateConsultationStatus) {
-    const res = await window.adminFirebase.updateConsultationStatus(id, newStatus);
-    if (res.success) {
-      // Status updated in Firestore -> OnSnapshot will automatically trigger UI refresh
-    } else {
-      alert("حدث خطأ أثناء تغيير حالة الطلب.");
+    const res = await window.adminFirebase.updateConsultationStatus(cleanId, newStatus);
+    if (!res.success) {
+      alert("حدث خطأ أثناء تغيير حالة الطلب: " + (res.error || 'غير مصرح'));
     }
   }
 };
@@ -381,7 +392,7 @@ function getStatusLabel(st) {
 }
 
 function escapeHTML(str) {
-  if (!str) return '';
+  if (str === null || str === undefined) return '';
   return String(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

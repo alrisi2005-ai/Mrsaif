@@ -420,11 +420,6 @@ function initSinglePageForm() {
       return;
     }
 
-    // Save backup data locally
-    if (typeof saveBookingToCloud === 'function') {
-      saveBookingToCloud(bookingData);
-    }
-
     // Render Modern Clean Success Screen (✓ تم إرسال طلبك)
     const container = document.getElementById('consultationFormContainer');
     const lang = document.documentElement.getAttribute('lang') || 'ar';

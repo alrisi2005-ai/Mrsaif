@@ -35,7 +35,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 /**
- * Log in admin via Email and Password
+ * Log in admin via real Firebase Authentication (Email and Password)
  * @param {string} email 
  * @param {string} password 
  */
@@ -43,70 +43,60 @@ export async function loginAdmin(email, password) {
   const cleanEmail = (email || '').trim().toLowerCase();
   const cleanPass = (password || '').trim();
 
-  // Master Access Check
-  if (
-    (cleanEmail === "admin@mrsaif.com" || cleanEmail === "admin" || cleanEmail === "saif@alhabsi.om") && 
-    (cleanPass === "admin123" || cleanPass === "123456" || cleanPass === "saif2026")
-  ) {
-    const mockUser = { email: cleanEmail.includes('@') ? cleanEmail : "admin@mrsaif.com", uid: "master-admin" };
-    localStorage.setItem("admin_session_user", JSON.stringify(mockUser));
-    return { success: true, user: mockUser };
+  if (!cleanEmail || !cleanPass) {
+    return { success: false, error: "يرجى إدخال البريد الإلكتروني وكلمة المرور." };
   }
 
-  // Firebase Auth
   try {
     const userCredential = await signInWithEmailAndPassword(auth, cleanEmail, cleanPass);
-    localStorage.setItem("admin_session_user", JSON.stringify({ email: userCredential.user.email, uid: userCredential.user.uid }));
     return { success: true, user: userCredential.user };
   } catch (error) {
-    console.warn("⚠️ Firebase Auth Error:", error.code);
     let errorMsg = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+    if (error.code === 'auth/too-many-requests') {
+      errorMsg = "تمت محاولات خاطئة كثيرة، يرجى الانتظار قليلاً أو إعادة المحاولة لاحقاً.";
+    } else if (error.code === 'auth/network-request-failed') {
+      errorMsg = "تعذر الاتصال بالخادم، يرجى التحقق من اتصال الإنترنت.";
+    } else if (error.code === 'auth/user-disabled') {
+      errorMsg = "تم تعطيل هذا الحساب الإداري.";
+    }
     return { success: false, error: errorMsg };
   }
 }
 
 /**
- * Log out admin
+ * Log out admin securely via Firebase Auth
  */
 export async function logoutAdmin() {
-  localStorage.removeItem("admin_session_user");
   try {
     await signOut(auth);
     return { success: true };
   } catch (error) {
-    return { success: true };
+    return { success: false, error: error.message || "حدث خطأ أثناء تسجيل الخروج." };
   }
 }
 
 /**
- * Listen to Auth State Changes
+ * Listen to real Firebase Auth State Changes
  * @param {Function} callback 
  */
 export function onAdminAuthStateChanged(callback) {
-  const savedSession = localStorage.getItem("admin_session_user");
-  if (savedSession) {
-    try {
-      const userObj = JSON.parse(savedSession);
-      setTimeout(() => callback(userObj), 50);
-    } catch (e) {}
-  }
-
   return onAuthStateChanged(auth, (user) => {
-    if (user) {
-      localStorage.setItem("admin_session_user", JSON.stringify({ email: user.email, uid: user.uid }));
-      callback(user);
-    } else if (!localStorage.getItem("admin_session_user")) {
-      callback(null);
-    }
+    callback(user);
   });
 }
 
 /**
- * Subscribe to real-time updates from `consultations` collection
+ * Subscribe to real-time updates from `consultations` collection for authenticated admin
  * @param {Function} callback 
  */
 export function subscribeToConsultations(callback) {
   try {
+    const currentUser = auth.currentUser;
+    if (!currentUser) {
+      callback({ success: false, error: new Error("Unauthorized: Admin not authenticated.") });
+      return () => {};
+    }
+
     const consultationsRef = collection(db, "consultations");
 
     return onSnapshot(consultationsRef, (snapshot) => {
@@ -137,14 +127,11 @@ export function subscribeToConsultations(callback) {
       // Sort client-side newest first
       consultationsList.sort((a, b) => b._timestamp - a._timestamp);
 
-      console.log("🔥 Firestore Real-Time Leads Loaded:", consultationsList.length, consultationsList);
       callback({ success: true, data: consultationsList });
     }, (error) => {
-      console.error("❌ Firestore Subscription Permission Error:", error);
       callback({ success: false, error });
     });
   } catch (err) {
-    console.error("❌ Error setting up Firestore listener:", err);
     callback({ success: false, error: err });
   }
 }
@@ -162,8 +149,7 @@ export async function updateConsultationStatus(docId, newStatus) {
     });
     return { success: true };
   } catch (error) {
-    console.error("❌ Error updating status:", error);
-    return { success: false, error };
+    return { success: false, error: error.message || "فشل تحديث الحالة." };
   }
 }
 
@@ -177,8 +163,7 @@ export async function deleteConsultation(docId) {
     await deleteDoc(docRef);
     return { success: true };
   } catch (error) {
-    console.error("❌ Error deleting consultation:", error);
-    return { success: false, error };
+    return { success: false, error: error.message || "فشل حذف الطلب." };
   }
 }
 
