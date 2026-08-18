@@ -163,27 +163,29 @@ const ecosystemData = {
     contact_en: "Instagram: @mawa.oman | Sultanate of Oman"
   },
   atlantic: {
-    title_ar: "أتلانتيك للخرسانة الجاهزة (Atlantic Readymix L.L.C)",
-    title_en: "Atlantic Readymix L.L.C",
-    tag_ar: "تصنيع وتوريد الخرسانة الجاهزة",
-    tag_en: "Ready-Mix Concrete Manufacturing",
+    title_ar: "شركة أطلس للخرسانة الجاهزة واللوجستيات (Atlas Readymix & Group)",
+    title_en: "Atlas Ready-mix Concrete & Logistics Group",
+    tag_ar: "إنتاج وتوريد الخرسانة والكسارات والنقل اللوجستي",
+    tag_en: "Ready-Mix Concrete, Crushers & Logistics",
     logo: "assets/images/atlantic_logo_clean.png",
-    description_ar: "صرح صناعي متخصص في تصنيع وتوريد أفضل خلطات الخرسانة الجاهزة طبقاً لأعلى المواصفات الإنشائية والهندسية عبر شبكة مصانع مغطية لكبرى المحافظات العُمانية.",
-    description_en: "An industrial giant specialized in manufacturing ready-mix concrete compliant with international structural standards across 4 Omani governorates.",
+    description_ar: "تُعد شركة أطلس للخرسانة الجاهزة إحدى الشركات المتخصصة في إنتاج وتوريد الخرسانة الجاهزة في سلطنة عُمان، وتستند إلى خبرة تمتد لأكثر من 30 عاماً كأكبر منظومة نقل وخدمات لوجستية في السلطنة.",
+    description_en: "Atlas Ready-mix Concrete is a premier producer and supplier of concrete in Oman, backed by over 30 years of logistics expertise as the largest transport fleet in the Sultanate.",
     highlights_ar: [
-      "محطات خلاطات مركزية في (المسفاة بمسقط، بركاء، بركة الموز، وعبري)",
-      "تغطية شاملة لمحافظات مسقط، جنوب وشمال الباطنة، والداخلية",
-      "اختبارات جودة مخبرية مستمرة وضبط قوة الانضغاط الخرساني",
-      "أسطول شاحنات ومضخات حديثة للتوريد المباشر للمشاريع"
+      "4 مصانع في مواقع استراتيجية: (المسفاة، بركاء، عبري، وحلبان)",
+      "أسطول خرسانة: 56 شاحنة خلط خرسانة، 10 مضخات خرسانة، و 6 شيولات",
+      "تغطية جغرافية شاملة لمحافظات: مسقط، الداخلية، الظاهرة، والباطنة لسرعة التوريد وكفاءة المشاريع",
+      "أطلس للتجارة (مشاريع طرق أطلس): أسطول متكامل يضم أكثر من 200 معدّة ومركبة لنقل المواد والكسارات والأسمنت والرمل",
+      "كسارة أطلس ش.م.م في ولاية بركاء: 5 خطوط إنتاج متطورة بطاقة 200,000 طن سنوياً (ركام 10 ملم، ركام 20 ملم، مواد ABC، رمل مغسول، ومواد الردميات)"
     ],
     highlights_en: [
-      "Central batching plants in Muscat (Al-Masafeh), Barka, Barakat Al-Mouz, & Ibri",
-      "Comprehensive coverage for Muscat, Al-Batinah, & Al-Dakhiliyah",
-      "Rigorous quality lab testing for concrete compressive strength",
-      "Modern fleet of transit mixers and concrete pumps for direct supply"
+      "4 Strategic batching plants: Al-Masafeh, Barka, Ibri, & Halban",
+      "Concrete fleet: 56 transit mixers, 10 concrete pumps, and 6 wheel loaders",
+      "Comprehensive coverage for Muscat, Dakhiliyah, Dhahirah, & Batinah ensuring delivery speed and project efficiency",
+      "Atlas Trading (Roads Division): Integrated logistics fleet of 200+ heavy vehicles for aggregate, cement & sand haulage",
+      "Atlas Crusher L.L.C in Barka: 5 advanced production lines with 200,000 tons/yr capacity (10mm & 20mm aggregates, ABC, washed sand, and fill materials)"
     ],
-    contact_ar: "للتواصل والتوريد المباشر: 77155565 (968+) | إنستجرام: @atlantic_readymix",
-    contact_en: "Direct Supply Hotline: (+968) 77155565 | Instagram: @atlantic_readymix"
+    contact_ar: "للتواصل والتوريد المباشر: 77155565 (968+) | سلطنة عُمان",
+    contact_en: "Direct Supply & Order Hotline: (+968) 77155565 | Sultanate of Oman"
   },
   consulting: {
     title_ar: "الاستشارات الإدارية والتنفيذية (Executive Consulting)",
