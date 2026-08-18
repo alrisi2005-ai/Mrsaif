@@ -173,7 +173,7 @@ const translations = {
     footer_quick_links: "روابط سريعة",
     footer_ecosystem_links: "الكيانات والقطاعات",
     footer_contact_title: "التواصل والمفاوضات",
-    footer_loc: "مسقط (المسفاة)، بركاء، بركة الموز، وعبري - سلطنة عُمان",
+    footer_loc: "المصانع: مسقط (المسفاة)، بركاء، عبري، وحلبان - سلطنة عُمان",
     footer_phone: "للتواصل والتوريد: 77155565 (968+)",
     footer_supervision: "تحت إشراف: مكتب علي المالكي",
     footer_copyright: "جميع الحقوق محفوظة © 2026 لموقع م. سيف الحبسي | Eng. Saif Al-Habsi"
@@ -349,7 +349,7 @@ const translations = {
     footer_quick_links: "Quick Links",
     footer_ecosystem_links: "Entities & Sectors",
     footer_contact_title: "Contact & Negotiations",
-    footer_loc: "Muscat (Al-Masafeh), Barka, Barakat Al-Mouz, Ibri - Oman",
+    footer_loc: "Plants: Muscat (Al-Masafeh), Barka, Ibri, & Halban - Oman",
     footer_phone: "Direct Contact & Supply: (+968) 77155565",
     footer_supervision: "Under Supervision: Ali Al-Malki Office",
     footer_copyright: "All Rights Reserved © 2026 | Eng. Saif Al-Habsi Official Website"
