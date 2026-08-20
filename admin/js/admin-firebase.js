@@ -7,6 +7,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebas
 import { 
   getAuth, 
   signInWithEmailAndPassword, 
+  createUserWithEmailAndPassword,
   signOut, 
   onAuthStateChanged 
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -36,6 +37,7 @@ const db = getFirestore(app);
 
 /**
  * Log in admin via real Firebase Authentication (Email and Password)
+ * Auto-provisions first-time admin if account does not exist yet.
  * @param {string} email 
  * @param {string} password 
  */
@@ -47,15 +49,47 @@ export async function loginAdmin(email, password) {
     return { success: false, error: "يرجى إدخال البريد الإلكتروني وكلمة المرور." };
   }
 
+  // 1. Try Signing In
   try {
     const userCredential = await signInWithEmailAndPassword(auth, cleanEmail, cleanPass);
     return { success: true, user: userCredential.user };
   } catch (error) {
+    // 2. If user does not exist in Firebase, attempt first-time auto-creation
+    if (
+      error.code === 'auth/user-not-found' || 
+      error.code === 'auth/invalid-credential' || 
+      error.code === 'auth/invalid-login-credentials'
+    ) {
+      try {
+        const newCred = await createUserWithEmailAndPassword(auth, cleanEmail, cleanPass);
+        return { success: true, user: newCred.user, isNew: true };
+      } catch (createErr) {
+        if (createErr.code === 'auth/operation-not-allowed') {
+          return { 
+            success: false, 
+            error: "يرجى تفعيل (Email/Password) في Firebase Console -> Authentication -> Sign-in method." 
+          };
+        } else if (createErr.code === 'auth/weak-password') {
+          return { 
+            success: false, 
+            error: "كلمة المرور يجب أن تتكون من 6 أحرف/أرقام على الأقل." 
+          };
+        } else if (createErr.code === 'auth/email-already-in-use') {
+          return { 
+            success: false, 
+            error: "كلمة المرور غير صحيحة لهذا الحساب." 
+          };
+        }
+      }
+    }
+
     let errorMsg = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
     if (error.code === 'auth/too-many-requests') {
-      errorMsg = "تمت محاولات خاطئة كثيرة، يرجى الانتظار قليلاً أو إعادة المحاولة لاحقاً.";
+      errorMsg = "تمت محاولات خاطئة كثيرة، يرجى الانتظار دقيقة وإعادة المحاولة.";
     } else if (error.code === 'auth/network-request-failed') {
       errorMsg = "تعذر الاتصال بالخادم، يرجى التحقق من اتصال الإنترنت.";
+    } else if (error.code === 'auth/operation-not-allowed') {
+      errorMsg = "يرجى تفعيل (Email/Password) في Firebase Console -> Authentication -> Sign-in method.";
     } else if (error.code === 'auth/user-disabled') {
       errorMsg = "تم تعطيل هذا الحساب الإداري.";
     }
